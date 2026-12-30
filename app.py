@@ -32,6 +32,9 @@ with st.sidebar:
         st.session_state.clear()
         st.rerun()
     st.caption("Data is session-only. No shared database or automatic outreach.")
+from api_usage_monitor import show_monitor
+monitor_cfg=st.secrets.get("openai",{})
+show_monitor(str(monitor_cfg.get("api_key","")),str(monitor_cfg.get("model","")))
 st.subheader("1 · Connect to BCI LeadManager")
 st.link_button("Open BCI / Hubexo sign-in", "https://www.bcicentral.com/")
 st.info("Sign in on the official BCI site. Live in-app account login and retrieval require approved API authentication details; they are not connected in this pilot. Import a Thailand-filtered export from your subscription below.")
@@ -79,7 +82,7 @@ consent=st.checkbox("The subscription permits AI processing; I authorize sending
 if not model or not api_key: st.info("AI review is disabled until the administrator configures the approved OpenAI model and API key.")
 if extra.strip(): st.caption("Additional prompts only apply to GPT-reviewed projects; baseline ranking is unchanged.")
 if st.button("Run GPT qualification",type="primary",disabled=not (model and api_key and consent)):
-    from openai import OpenAI
+    from api_usage_monitor import OpenAI
     client=OpenAI(api_key=api_key,timeout=45,max_retries=1)
     results=[dict(r) for r in base]
     progress=st.progress(0)
